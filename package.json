@@ -1,7 +1,8 @@
 {
-  "name": "unicebim",
+  "name": "unicebim-monorepo",
   "version": "1.0.0",
-  "description": "Modern budget & expense tracker for university students",
+  "private": true,
+  "description": "Monorepo for unicebim: Next.js web app, Expo mobile app and shared packages",
   "author": "Can",
   "license": "MIT",
   "homepage": "https://github.com/rivalth/unicebim",
@@ -12,81 +13,47 @@
   "bugs": {
     "url": "https://github.com/rivalth/unicebim/issues"
   },
-  "private": false,
-  "scripts": {
-    "dev": "NODE_OPTIONS='--no-warnings=DeprecationWarning:url.parse' next dev",
-    "build": "next build",
-    "start": "NODE_OPTIONS='--no-warnings=DeprecationWarning:url.parse' next start",
-    "lint": "eslint",
-    "lint:fix": "eslint --fix",
-    "prepare": "husky install",
-    "supabase:types": "bash scripts/supabase-gen-types.sh",
-    "test": "vitest",
-    "test:run": "vitest run",
-    "test:coverage": "vitest run --coverage"
+  "workspaces": {
+    "packages": [
+      "apps/*",
+      "packages/*"
+    ],
+    "nohoist": [
+      "@unicebim/mobile/**"
+    ]
   },
-  "dependencies": {
-    "@hookform/resolvers": "^5.2.2",
-    "@radix-ui/react-accordion": "^1.2.12",
-    "@radix-ui/react-alert-dialog": "^1.1.15",
-    "@radix-ui/react-dialog": "^1.1.15",
-    "@radix-ui/react-dropdown-menu": "^2.1.16",
-    "@radix-ui/react-label": "^2.1.8",
-    "@radix-ui/react-progress": "^1.1.8",
-    "@radix-ui/react-separator": "^1.1.8",
-    "@radix-ui/react-slot": "^1.2.4",
-    "@radix-ui/react-tabs": "^1.1.13",
-    "@sentry/nextjs": "^10.30.0",
-    "@supabase/ssr": "^0.8.0",
-    "@supabase/supabase-js": "^2.87.1",
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
-    "html-to-image": "^1.11.13",
-    "lucide-react": "^0.561.0",
-    "motion": "^12.23.26",
-    "next": "16.0.10",
-    "next-themes": "^0.4.6",
-    "papaparse": "^5.5.3",
-    "react": "19.2.1",
-    "react-dom": "19.2.1",
-    "react-dropzone": "^14.3.8",
-    "react-hook-form": "^7.68.0",
-    "recharts": "^3.5.1",
-    "sonner": "^2.0.3",
-    "tailwind-merge": "^3.4.0",
-    "tailwindcss-animate": "^1.0.7",
-    "xlsx": "^0.18.5",
-    "zod": "^4.1.13",
-    "zustand": "^5.0.9"
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:web": "yarn workspace @unicebim/web dev",
+    "dev:mobile": "yarn workspace @unicebim/mobile start",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "lint:fix": "turbo run lint:fix",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:run": "turbo run test:run",
+    "test:coverage": "turbo run test:coverage",
+    "clean": "turbo run clean && rm -rf node_modules",
+    "prepare": "husky install",
+    "supabase:types": "yarn workspace @unicebim/web supabase:types"
   },
   "packageManager": "yarn@1.22.22",
   "devDependencies": {
-    "@tailwindcss/postcss": "^4",
-    "@testing-library/dom": "^10.4.1",
-    "@testing-library/jest-dom": "^6.9.1",
-    "@testing-library/react": "^16.3.0",
-    "@testing-library/user-event": "^14.6.1",
-    "@types/node": "^20",
-    "@types/papaparse": "^5.5.2",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "@vitest/coverage-v8": "^4.0.15",
-    "eslint": "^9",
-    "eslint-config-next": "16.0.10",
     "husky": "^9.1.7",
-    "jsdom": "^27.3.0",
     "lint-staged": "^16.1.2",
-    "postcss": "^8.4.31",
-    "tailwindcss": "^4",
-    "typescript": "^5",
-    "vite-tsconfig-paths": "^5.1.4",
-    "vitest": "^4.0.15",
-    "vitest-axe": "^0.1.0",
-    "yaml": "^2.8.1"
+    "turbo": "^2.5.8",
+    "typescript": "^5"
+  },
+  "resolutions": {
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
   },
   "lint-staged": {
-    "*.{ts,tsx,js,jsx,mjs,cjs}": [
-      "eslint --fix --max-warnings=0"
+    "apps/web/**/*.{ts,tsx,js,jsx,mjs,cjs}": [
+      "yarn --cwd apps/web eslint --fix --max-warnings=0"
+    ],
+    "apps/mobile/**/*.{ts,tsx,js,jsx}": [
+      "yarn --cwd apps/mobile eslint --fix --max-warnings=0"
     ]
   }
 }

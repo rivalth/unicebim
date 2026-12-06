@@ -1,6 +1,6 @@
 # UniCebim (Üniversite Bütçe Takipçisi)
 
-UniCebim, üniversite öğrencilerinin bütçelerini kolayca yönetebilmeleri, harcamalarını takip edebilmeleri ve finansal durumlarını analiz edebilmeleri için tasarlanmış modern bir web uygulamasıdır.
+UniCebim, üniversite öğrencilerinin bütçelerini kolayca yönetebilmeleri, harcamalarını takip edebilmeleri ve finansal durumlarını analiz edebilmeleri için tasarlanmış modern bir bütçe uygulamasıdır. Proje bir monorepodur: Next.js web uygulaması ve web API'sini tüketen Expo mobil uygulaması aynı depoda, ortak paketleri paylaşarak yaşar.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Next.js](https://img.shields.io/badge/Next.js-16-black)](https://nextjs.org/)
@@ -18,15 +18,36 @@ UniCebim, üniversite öğrencilerinin bütçelerini kolayca yönetebilmeleri, h
 - **Sosyal Skor**: Finansal alışkanlıklarınıza göre sosyal skorunuzu takip edin.
 - **Dışa Aktarma**: Verilerinizi CSV veya Excel formatında yedekleyin.
 
+## 🗂 Monorepo Yapısı
+
+```
+apps/
+  web/            Next.js 16 uygulaması + /api/* REST uçları
+  mobile/         Expo (React Native) uygulaması, web API'sine bağlanır
+packages/
+  shared/         Ortak zod şemaları, domain tipleri, saf yardımcılar
+  api-client/     Web API'si için tipli HTTP istemcisi (mobil kullanır)
+docs/             Şema, OpenAPI, strateji dokümanları
+```
+
+Kökteki komutlar Turborepo üzerinden tüm workspace'lerde çalışır:
+
+| Komut | Ne yapar |
+| --- | --- |
+| `yarn dev` | Web + mobil geliştirme sunucuları |
+| `yarn dev:web` / `yarn dev:mobile` | Tek uygulama |
+| `yarn build` | Web derlemesi |
+| `yarn lint` / `yarn typecheck` / `yarn test:run` | Tüm workspace'ler |
+
 ## 🛠 Teknoloji Yığını
 
-- **Frontend**: Next.js 16 (App Router), React 19, Tailwind CSS
-- **State Management**: Zustand
-- **Formlar**: React Hook Form + Zod
-- **Bileşen Kütüphanesi**: shadcn/ui
+- **Web**: Next.js 16 (App Router), React 19, Tailwind CSS, shadcn/ui, Recharts
+- **Mobil**: Expo SDK 54, expo-router, React Native, TanStack Query
+- **Ortak**: TypeScript, Zod şemaları (`packages/shared`)
+- **State Management**: Zustand (web), TanStack Query (mobil)
 - **Backend & Auth**: Supabase (PostgreSQL + Auth + Storage)
-- **Grafikler**: Recharts
 - **Test**: Vitest + Testing Library
+- **Monorepo**: Yarn workspaces + Turborepo
 
 ## 📦 Kurulum
 
@@ -44,26 +65,36 @@ Projeyi yerel ortamınızda çalıştırmak için aşağıdaki adımları izleyi
     ```
 
 3.  **Çevresel Değişkenleri Yapılandırın**:
-    `env.example` dosyasını `.env.local` olarak kopyalayın ve Supabase bilgilerinizi girin:
     ```bash
-    cp env.example .env.local
+    cp apps/web/env.example apps/web/.env.local
+    cp apps/mobile/.env.example apps/mobile/.env
     ```
+    Web tarafına Supabase URL + anon key girin. Mobil tarafta ayrıca `EXPO_PUBLIC_API_URL`
+    değerini web uygulamasının adresine ayarlayın (fiziksel cihazda `localhost` yerine
+    bilgisayarınızın LAN IP'si, örn. `http://192.168.1.20:3000`).
 
 4.  **Veritabanı Kurulumu**:
     `docs/supabase.sql` dosyasındaki SQL komutlarını Supabase SQL Editor üzerinden çalıştırın.
 
-5.  **Geliştirme Sunucusunu Başlatın**:
+5.  **Geliştirme Sunucularını Başlatın**:
     ```bash
-    yarn dev
+    yarn dev:web      # http://localhost:3000
+    yarn dev:mobile   # Expo Dev Server (Expo Go veya dev build ile aç)
     ```
 
-Tarayıcınızda `http://localhost:3000` adresine giderek uygulamayı kullanmaya başlayabilirsiniz.
+Tarayıcınızda `http://localhost:3000` adresine giderek web uygulamasını kullanmaya başlayabilirsiniz.
+Mobil uygulama, giriş için Supabase SDK'sını kullanır ve tüm veri isteklerini
+`Authorization: Bearer <access token>` başlığıyla web API'sine yapar.
 
 ## 📄 Dokümantasyon
 
 Daha fazla detay için `docs` klasörünü inceleyebilirsiniz:
 - [Veritabanı Şeması](docs/supabase.sql)
 - [API Dokümantasyonu (OpenAPI)](docs/openapi.yaml)
+- [Monorepo & Mobil Mimarisi](docs/monorepo.md)
+- [Pazarlama & Büyüme Planı](docs/marketing-plan.md)
+- [Hukuki Uyumluluk Rehberi](docs/legal-compliance.md)
+- [Mağaza Listeleme Metinleri](docs/store-listing.md)
 - [Zaman Dilimi Stratejisi](docs/timezone-strategy.md)
 
 ## 🤝 Katkıda Bulunma

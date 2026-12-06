@@ -12,12 +12,16 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
-      # CI build requires these public envs at compile-time (validated by `src/lib/env/public.ts`).
+      # CI build requires these public envs at compile-time (validated by `apps/web/src/lib/env/public.ts`).
       # Use harmless placeholders; runtime secrets must be provided via the deploy environment.
       NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
       NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key
+      # Mobile env is validated at bundle time only; typecheck does not need real values.
+      EXPO_PUBLIC_API_URL: http://localhost:3000
+      EXPO_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key
 
     steps:
       - name: Checkout
@@ -35,10 +39,11 @@ jobs:
       - name: Lint
         run: yarn lint
 
+      - name: Typecheck
+        run: yarn typecheck
+
       - name: Test
         run: yarn test:run
 
       - name: Build
         run: yarn build
-
-

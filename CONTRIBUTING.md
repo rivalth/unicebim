@@ -38,23 +38,39 @@ Thank you for your interest in UniCebim! We welcome contributions from the commu
 
 3.  **Environment Variables**:
     ```bash
-    cp env.example .env.local
+    cp apps/web/env.example apps/web/.env.local
+    cp apps/mobile/.env.example apps/mobile/.env
     ```
-    Fill in your Supabase credentials (URL and Anon Key).
+    Fill in your Supabase credentials (URL and Anon Key). For mobile also set
+    `EXPO_PUBLIC_API_URL` to the web app's address.
 
 4.  **Database Setup**:
     - Follow the instructions in `docs/supabase.sql` to set up your Supabase project.
 
-5.  **Run development server**:
+5.  **Run development servers**:
     ```bash
-    yarn dev
+    yarn dev:web      # Next.js on http://localhost:3000
+    yarn dev:mobile   # Expo dev server
     ```
+
+This repository is a Yarn workspaces + Turborepo monorepo:
+
+- `apps/web` — Next.js app and the `/api/*` REST endpoints
+- `apps/mobile` — Expo app, consumes the web API
+- `packages/shared` — zod schemas, domain types, pure helpers used by both apps
+- `packages/api-client` — typed HTTP client for the web API
+
+Domain rules (validation schemas, categories, money/date helpers) belong in
+`packages/shared` so web and mobile cannot drift apart. When you add an API route
+in `apps/web`, add the matching method to `packages/api-client` and document it in
+`docs/openapi.yaml`.
 
 ## Coding Standards
 
 - **TypeScript**: Use TypeScript for all new code. Ensure types are properly defined.
 - **Styling**: Use Tailwind CSS for styling. Follow the existing UI patterns.
-- **Components**: Use the components in `src/components/ui` (shadcn/ui) whenever possible.
+- **Components**: Use the components in `apps/web/src/components/ui` (shadcn/ui) for web and
+  `apps/mobile/src/components/ui` for mobile whenever possible.
 - **Linting**: Ensure your code passes linting: `yarn lint`.
 - **Formatting**: We use ESLint and Prettier (via ESLint) for formatting.
 

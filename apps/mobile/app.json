@@ -1,0 +1,50 @@
+{
+  "expo": {
+    "name": "unicebim",
+    "slug": "unicebim",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "unicebim",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.unicebim.mobile",
+      "infoPlist": {
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true
+        }
+      }
+    },
+    "android": {
+      "package": "app.unicebim.mobile",
+      "edgeToEdgeEnabled": true,
+      "adaptiveIcon": {
+        "backgroundColor": "#0B1120"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "eas": {},
+      "legal": {
+        "privacyPolicyUrl": "https://unicebim.com/privacy",
+        "termsUrl": "https://unicebim.com/terms",
+        "accountDeletionUrl": "https://unicebim.com/hesap-silme",
+        "supportUrl": "https://unicebim.com/iletisim"
+      }
+    },
+    "description": "Üniversite öğrencileri için bütçe ve harcama takibi.",
+    "privacy": "public",
+    "primaryColor": "#0057E8"
+  }
+}
